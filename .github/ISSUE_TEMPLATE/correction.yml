@@ -1,0 +1,22 @@
+name: Data or analysis correction
+description: Report a specific error in the map, data or published analysis.
+title: "Correction: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or map link
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What needs correcting?
+      description: Include the utility, scenario and snapshot date if they apply.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting source
+      description: Link to the relevant source and identify its page, field or figure.

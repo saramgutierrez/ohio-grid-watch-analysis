@@ -1,0 +1,29 @@
+services:
+  db:
+    # PostGIS 3.5 on PostgreSQL 17.
+    # If this image fails to start on Apple Silicon, see the note below.
+    #image: postgis/postgis:17-3.5
+    image: imresamu/postgis:17-3.5
+    container_name: ogw-postgis
+    environment:
+      POSTGRES_DB: ogw
+      POSTGRES_USER: ogw
+      # Local-only development password. This is not a secret worth
+      # protecting, but do not reuse it anywhere that matters.
+      POSTGRES_PASSWORD: ogw_local_dev
+    ports:
+      # host:container. 5433 on the host avoids clashing with any
+      # local Postgres install.
+      - "5433:5432"
+    volumes:
+      # Named volume: the data survives 'docker compose down'.
+      # It does NOT survive 'docker compose down -v'.
+      - ogw_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ogw -d ogw"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ogw_pgdata:

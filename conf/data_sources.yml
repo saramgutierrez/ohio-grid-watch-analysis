@@ -1,0 +1,335 @@
+# conf/data_sources.yml
+# Provenance record. One entry per dataset, written on first retrieval.
+# Fields marked (required) must never be blank.
+
+# for example
+
+#eia860:
+#  name: "EIA Form 860 Annual Electric Generator Report"      # (required)
+#  publisher: "US Energy Information Administration"
+#  access_via: "PUDL Parquet mirror"
+#  url: "s3://pudl.catalyst.coop/stable/out_eia__yearly_generators.parquet"
+#  landing_page: "https://www.eia.gov/electricity/data/eia860/"
+#  date_retrieved: "2026-09-XX"                                # (required)
+#  vintage: "data year 2024, PUDL release vXXXX.X.X"           # (required)
+#  licence: "US Government work, public domain"
+#  format: "parquet"
+#  registration_required: false
+#  known_limitations:
+#    - "generators >=1 MW only; behind-the-meter and small DER absent"
+#    - "annual snapshot; within-year changes invisible"
+#    - "lat/long are plant-level, not unit-level"
+#  filters_applied:
+#    - "state in OH, PA, WV, KY, IN, MI"
+#    - "operational_status = existing"
+#  notes: >
+#    PUDL is preferred over raw EIA XLSX because it harmonises plant and
+#    utility IDs across years and forms.
+
+hca_aes:
+  name: "AES Ohio hosting capacity map"
+  publisher: "AES Ohio (Dayton Power and Light)"
+  access_via: "public ArcGIS REST feature service, no key"
+  url: "https://services8.arcgis.com/Xpu5n3AV11yxkhZu/arcgis/rest/services/AesOhioCapacityDataView/FeatureServer"
+  landing_page: "https://www.aes-ohio.com/hosting-capacity-map"
+  dashboard: "https://aesohio.maps.arcgis.com/apps/dashboards/c860ca4f410241bca364a139806c8b04"
+  date_retrieved: "2026-11-30"
+  vintage: "service last edited 2026-08-18; dashboard says refreshed 2026-08-17"
+  licence: "none on the service. site terms (aes-ohio.com/terms-use) restrict copying and bots; saved locally for non-commercial research. raw responses not redistributed; the public release has each hexagon outline with its status, MW and named limit (release/own-hexagons.zip, added 2026-12-06)"
+  format: "esri json"
+  registration_required: false
+  layers:
+    0: {name: "AES_Ohio_DML_Hex", kind: "generation"}
+    1: {name: "AES_Ohio_SP_Hex", kind: "load"}
+  known_limitations:
+    - "hexagons, each shows the max point inside it; never sum"
+    - "only thermal and voltage limits considered"
+    - "excludes 1 and 2 phase lines, customer-dedicated and critical infrastructure networks"
+    - "queue units mixed: si_queued_ld_mw and si_der_pto_mw are MW, si_der_in_queue is kW. dashboard labels all three kW"
+    - "circuit_max_hc and station_max_hc are kW, dashboard labels them MW"
+    - "service says max 1000 rows per request, layers allow 2000"
+  notes: >
+    field labels and units come from the dashboard popup code, not the
+    service. see docs/sources/aes_ohio.md.
+
+hca_aep:
+  name: "AEP Ohio distribution system hosting capacity map"
+  publisher: "AEP Ohio (Ohio Power Company), American Electric Power"
+  access_via: "public ArcGIS REST feature service, no key"
+  url: "https://services.arcgis.com/ZnwBsu4Q8SvSAofV/arcgis/rest/services/PROD_MI_HC_GRID/FeatureServer"
+  landing_page: "https://www.aepohio.com/company/about/hosting-capacity"
+  dashboard: "https://aepgis.maps.arcgis.com/apps/dashboards/15d8050c7d434a4e8780fdec02899640"
+  date_retrieved: "2026-11-30"
+  vintage: "data last edited 2026-11-30 11:04 UTC. existing DER refreshed daily, hosting capacity per circuit on triggering events"
+  licence: "none on the service. aep.com/terms: copy for personal use, no commercial redistribution without permission. saved locally for non-commercial research. raw responses not redistributed; the public release has each hexagon outline with its status, MW and named limit (release/own-hexagons.zip, added 2026-12-06)"
+  format: "esri json"
+  registration_required: false
+  layers:
+    0: {name: "PROD_MAXLOAD_BYGRID", kind: "load"}
+    1: {name: "PROD_MAXGEN_BYGRID", kind: "generation"}
+  # der refresh moves the edit date every day. the hca study date is in this field
+  edits_daily: true
+  study_date_field: "LAST_REFRESH_DATE"
+  known_limitations:
+    - "service name says MI but covers Ohio Power, Columbus Southern and Indiana Michigan Power. filter on STATE_ABBR or OPCO"
+    - "grid cells, each shows the max node inside it; never sum"
+    - "only DER 150 kW to 7,500 kW evaluated"
+    - "refresh date varies by circuit"
+    - "max 2000 rows per request"
+  notes: >
+    traced from the official page: dashboard 15d8050c... -> web maps
+    'PROD LOAD Hosting Capacity Map (OH)' (layer 0) and 'PROD GEN Hosting
+    Capacity Map (OH)' (layer 1). page says analysis outputs kW, map shows MW.
+
+hca_firstenergy:
+  name: "FirstEnergy Ohio distribution system hosting capacity map"
+  publisher: "FirstEnergy (Ohio Edison, The Illuminating Company, Toledo Edison)"
+  access_via: "public ArcGIS REST feature service, no key"
+  url: "https://services9.arcgis.com/QhIvHlqYDjdoPWZG/arcgis/rest/services/Hosting_Polygon_Map_WFL1/FeatureServer"
+  landing_page: "https://www.firstenergycorp.com/feconnect/ohio-interconnection/oh-hosting-capacity-map.html"
+  dashboard: "https://experience.arcgis.com/experience/48c0a5e1d9f64ea5aa77388b0a2399d9"
+  date_retrieved: "2026-11-30"
+  vintage: "data last edited 2026-11-02. queues + changed circuits quarterly, full analysis yearly"
+  licence: "none on the service. site terms: informational use only, no reproduction or distribution for other purposes. map page: 'should not be used for other purposes'. saved locally for non-commercial research. raw responses not redistributed; the public release has each hexagon outline with its status, MW and named limit (release/own-hexagons.zip, added 2026-12-06)"
+  format: "esri json"
+  registration_required: false
+  layers:
+    3: {name: "HOST_CAPACITY_BAT", kind: "battery"}
+    4: {name: "HOST_CAPACITY_GEN", kind: "generation"}
+    5: {name: "HOST_CAPACITY_LOAD", kind: "load"}
+    6: {name: "HOST_CAP_SUBS_OH", kind: "substations"}
+  known_limitations:
+    - "hexagons, each shows the max inside it; never sum"
+    - "only thermal, voltage deviation and ground fault overvoltage (3V0) considered"
+    - "excludes customer-dedicated and critical infrastructure networks"
+    - "queued applications may take capacity and not show on the map"
+    - "max 2000 rows per request"
+  notes: >
+    traced from the official page: experience 48c0a5e1... -> sub-experiences
+    Load / Battery / Generation Capacity -> web maps using layers 5, 3, 4,
+    each with layer 6 (substations).
+
+hca_duke:
+  name: "Duke Energy Ohio distribution system hosting capacity map"
+  publisher: "Duke Energy Ohio"
+  access_via: "public ArcGIS REST feature services, no key. one service per quarter"
+  url: "https://services3.arcgis.com/oX5r75R7mapdoI2F/arcgis/rest/services"
+  landing_page: "https://www.duke-energy.com/Business/Products/Renewables/Generate-Your-Own/Utility-Scale-Interconnection/Grid-Hosting-Capacity"
+  dashboard: "https://experience.arcgis.com/experience/f1a86243e55f4215a9b0f1c4fb35b245"
+  date_retrieved: "2026-11-30"
+  vintage: "quarterly services: may 2026 (edited 2026-05-11), aug 2026 (2026-08-25), nov 2026 (2026-11-11)"
+  licence: "none on the services. saved locally for non-commercial research. raw responses not redistributed; the public release has each hexagon outline with its status, MW and named limit (release/own-hexagons.zip, added 2026-12-06)"
+  format: "esri json"
+  registration_required: false
+  layers:
+    load_2026_05: {name: "ghc_load_hex_w90n36", kind: "load", url: "https://services3.arcgis.com/oX5r75R7mapdoI2F/arcgis/rest/services/Ohio_Load_Map/FeatureServer/0"}
+    gen_2026_05: {name: "ghc_generation_hex_w90n36", kind: "generation", url: "https://services3.arcgis.com/oX5r75R7mapdoI2F/arcgis/rest/services/Ohio_Generation_Map/FeatureServer/0"}
+    load_2026_08: {name: "ghc_load_hex_w90n36", kind: "load", url: "https://services3.arcgis.com/oX5r75R7mapdoI2F/arcgis/rest/services/Ohio_Load_Map_August_2026/FeatureServer/0"}
+    gen_2026_08: {name: "ghc_generation_hex_w90n36", kind: "generation", url: "https://services3.arcgis.com/oX5r75R7mapdoI2F/arcgis/rest/services/Ohio_Generation_Map_August_2026/FeatureServer/0"}
+    load_2026_11: {name: "ghc_load_hex_w90n36", kind: "load", url: "https://services3.arcgis.com/oX5r75R7mapdoI2F/arcgis/rest/services/Ohio_Load_Map_November_2026/FeatureServer/0"}
+    gen_2026_11: {name: "ghc_generation_hex_w90n36", kind: "generation", url: "https://services3.arcgis.com/oX5r75R7mapdoI2F/arcgis/rest/services/Ohio_Generation_Map_November_2026/FeatureServer/0"}
+  # new quarter = new service in the org, names matching this
+  watch_services: "^Ohio_(Load|Generation)_Map"
+  known_limitations:
+    - "map colors load by the minimum in each 1/8 sq mi area, generation by the maximum (job aid 05/2026)"
+    - "thermal limits only"
+    - "excludes 1/2 phase taps, past line voltage regulators, spare / generator / sensitive / planned banks and feeders"
+    - "app is titled 'Experience Builder Ohio Map Template'; its web maps are still named May 2026 but point at the November services"
+    - "no limiting factor field"
+    - "queued load is spot_load; only the alias on spot_load_v says 'Load in Queue (MW)'"
+    - "max 2000 rows per request"
+  notes: >
+    duke publishes a new dated service each quarter and repoints the web maps,
+    so older quarters stay online. undated Ohio_Load_Map / Ohio_Generation_Map
+    = may 2026.
+
+
+# ---- infrastructure. `access` tells ogw.ingest.infra how to get it --------
+
+pudl_eia860:
+  name: "EIA Form 860 generators and plants, cleaned by PUDL"
+  publisher: "US Energy Information Administration, via Catalyst Cooperative PUDL"
+  access: files
+  files:
+    out_eia__yearly_generators.parquet: "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.11.0/out_eia__yearly_generators.parquet"
+    out_eia__yearly_plants.parquet: "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.11.0/out_eia__yearly_plants.parquet"
+    core_eia__codes_operational_status.parquet: "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.11.0/core_eia__codes_operational_status.parquet"
+  landing_page: "https://data.catalyst.coop/pudl/out_eia__yearly_generators"
+  date_retrieved: "2026-11-30"
+  vintage: "PUDL release v2026.11.0. Latest generator report date in the export: 2026-01-01"
+  licence: "EIA data public domain. PUDL outputs CC-BY-4.0, credit Catalyst Cooperative"
+  format: "parquet"
+  registration_required: false
+  known_limitations:
+    - "generators 1 MW and up only. rooftop solar and small DER missing"
+    - "annual. a plant built this year may not be in it yet"
+    - "lat/lon is per plant, not per generator"
+  notes: >
+    pinned release, not 'stable', so row counts don't change under us.
+    whole national files saved, states and status filtered in transform.
+    data/raw/eia860_2024.zip is the raw EIA download from aug, kept as a check.
+
+census_tiger:
+  name: "Census TIGER/Line 2025 counties (US) and tracts (OH + neighbours)"
+  publisher: "US Census Bureau"
+  access: files
+  files:
+    tl_2025_us_county.zip: "https://www2.census.gov/geo/tiger/TIGER2025/COUNTY/tl_2025_us_county.zip"
+    tl_2025_39_tract.zip: "https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_39_tract.zip"
+    tl_2025_42_tract.zip: "https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_42_tract.zip"
+    tl_2025_54_tract.zip: "https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_54_tract.zip"
+    tl_2025_21_tract.zip: "https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_21_tract.zip"
+    tl_2025_18_tract.zip: "https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_18_tract.zip"
+    tl_2025_26_tract.zip: "https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_26_tract.zip"
+  landing_page: "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html"
+  date_retrieved: "2026-11-30"
+  vintage: "boundaries as of 2025-01-01"
+  licence: "US government work, public domain"
+  format: "shapefile in zip"
+  registration_required: false
+  known_limitations:
+    - "NAD83 (EPSG:4269), reproject on read"
+    - "tracts are 2020 census tracts"
+
+hifld_transmission:
+  name: "HIFLD electric power transmission lines, ArcGIS mirror"
+  publisher: "DHS HIFLD (portal shut down 2025-08-26), mirrored on ArcGIS Online by a third party"
+  access: arcgis
+  url: "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/US_Electric_Power_Transmission_Lines/FeatureServer/0"
+  layer_name: "Electric_Power_Transmission_Lines_A"
+  filters:
+    geometry: "-89.58,36.49,-74.68,48.31"
+    geometryType: "esriGeometryEnvelope"
+    inSR: "4326"
+    spatialRel: "esriSpatialRelIntersects"
+  archive_url: "https://www.datalumos.org/datalumos/project/240591/version/V1/view"
+  date_retrieved: "2026-11-30"
+  vintage: "SOURCEDATE 2014-04-09 to 2024-09-26, VAL_DATE 2014-06-27 to 2024-09-26 on the 22,244 lines pulled. mirror last edited 2025-08-26 (the day HIFLD Open closed)"
+  licence: "US government work, public domain"
+  format: "esri json"
+  registration_required: false
+  known_limitations:
+    - "nobody maintains it any more. lines built since are missing"
+    - "no state field. pulled with a box around the six states, whole lines kept"
+    - "many voltages are -999999 (unknown)"
+    - "SUB_1 / SUB_2 names often NOT AVAILABLE or TAP"
+
+hifld_substations:
+  name: "HIFLD electric substations, ArcGIS mirror"
+  publisher: "DHS HIFLD, mirrored on ArcGIS Online by an unidentified org"
+  access: arcgis
+  url: "https://services5.arcgis.com/HDRa0B57OVrv2E1q/arcgis/rest/services/Electric_Substations/FeatureServer/0"
+  layer_name: "Electric_Substations"
+  filters:
+    where: "STATE IN ('OH','PA','WV','KY','IN','MI')"
+  date_retrieved: "2026-11-30"
+  vintage: "mirror data last edited 2021-02-25"
+  licence: "US government work, public domain"
+  format: "esri json"
+  registration_required: false
+  known_limitations:
+    - "2021 snapshot, older than the transmission layer"
+    - "mirror owner unknown, weaker provenance than transmission"
+    - "EIA does not publish substation locations, nothing official to check against"
+
+osm_substations:
+  name: "OpenStreetMap power=substation"
+  publisher: "OpenStreetMap contributors, via Overpass API"
+  access: overpass
+  url: "https://overpass-api.de/api/interpreter"
+  query: |
+    [out:json][timeout:300];
+    nwr["power"="substation"]({bbox});
+    out tags center;
+  date_retrieved: "2026-11-30"
+  vintage: "live, as of the pull"
+  licence: "ODbL 1.0. credit OpenStreetMap contributors, share-alike for derived databases"
+  format: "overpass json"
+  registration_required: false
+  known_limitations:
+    - "coverage depends on volunteers, not complete"
+    - "voltage is free text, often a list like 138000;69000"
+    - "bbox goes past the six states (incl. part of ontario), filter in transform"
+
+osm_datacenters:
+  name: "OpenStreetMap data centers"
+  publisher: "OpenStreetMap contributors, via Overpass API"
+  access: overpass
+  url: "https://overpass-api.de/api/interpreter"
+  query: |
+    [out:json][timeout:300];
+    (
+      nwr["telecom"="data_center"]({bbox});
+      nwr["building"="data_center"]({bbox});
+      nwr["landuse"="data_center"]({bbox});
+    );
+    out tags center;
+  date_retrieved: "2026-11-30"
+  vintage: "live, as of the pull"
+  licence: "ODbL 1.0. credit OpenStreetMap contributors, share-alike for derived databases"
+  format: "overpass json"
+  registration_required: false
+  known_limitations:
+    - "undercounts, worst for new and rural sites"
+    - "announced / under construction sites mostly missing"
+
+epa_echo_datacenters:
+  name: "EPA ECHO facilities with NAICS 518210 (data processing, hosting)"
+  publisher: "US EPA, Enforcement and Compliance History Online (facility registry)"
+  access: echo
+  url: "https://echodata.epa.gov/echo/echo_rest_services.get_facilities"
+  params: {p_st: "OH,PA,WV,KY,IN,MI", p_ncs: "518210"}
+  # name, street, city, state, zip, registry id, county, sic, naics, lat, lon,
+  # air ids, air permit types, how located, reference point, accuracy m, county fips, air naics
+  qcolumns: "1,2,3,4,5,6,7,15,17,19,20,21,32,88,89,90,93,106"
+  landing_page: "https://echo.epa.gov/facilities/facility-search"
+  date_retrieved: "2026-11-30"
+  vintage: "live, as of the pull"
+  licence: "US government work, public domain"
+  format: "csv"
+  registration_required: false
+  known_limitations:
+    - "only sites that registered with a regulator, mostly through air permits for backup generators"
+    - "one site can show up several times (state and federal records, permit numbers in the name)"
+    - "code 518210 is self-reported. misses data centers filed under other codes, includes some that aren't"
+    - "coordinates often from address matching, check FacAccuracyMeters"
+  notes: >
+    hyperscalers register under subsidiary names: CMH0nn = aws campuses,
+    sidecat llc = meta. names in the raw data, owners need a citation
+    before going on the map.
+
+peeringdb_facilities:
+  name: "PeeringDB colocation / interconnection facilities"
+  publisher: "PeeringDB"
+  access: files
+  files:
+    peeringdb_fac.json: "https://www.peeringdb.com/api/fac?state__in=OH,PA,WV,KY,IN,MI&country=US"
+  landing_page: "https://www.peeringdb.com"
+  date_retrieved: "2026-11-30"
+  vintage: "live, as of the pull"
+  licence: "peeringdb acceptable use policy, not checked yet. don't publish until checked"
+  format: "json"
+  registration_required: false
+  known_limitations:
+    - "carrier-neutral colocation and network buildings. hyperscale campuses mostly missing"
+    - "self-reported by operators"
+    - "has contact emails / phones, drop them in transform"
+
+pnnl_datacenters:
+  name: "IM3 Open Source Data Center Atlas"
+  publisher: "Pacific Northwest National Laboratory (IM3)"
+  access: skip
+  url: "https://data.msdlive.org/records/qxpk8-yae09"
+  landing_page: "https://data.msdlive.org/records/qxpk8-yae09"
+  doi: "10.57931/17054299"
+  date_retrieved: "not yet downloaded"
+  vintage: "v2026.11.02, published 2026-11-02"
+  licence: "ODbL 1.0"
+  format: "geopackage (layers point, building, campus) or csv"
+  registration_required: true
+  known_limitations:
+    - "derived from OSM, so not an independent check on osm_datacenters"
+    - "campus and building can overlap, one site in several rows"
+  notes: >
+    not used. files sit behind msd-live's download button (the api only
+    lists a dummy.txt), and it's derived from osm, which we pull directly.

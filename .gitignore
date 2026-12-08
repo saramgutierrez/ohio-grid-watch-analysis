@@ -1,0 +1,50 @@
+# secrets
+.env
+.envrc.local
+
+# data: never committed. it is large, it is reproducible, and some of it
+# has licence terms. the codebook in conf/data_sources.yml records how to
+# regenerate everything.
+data/**
+!data/**/.gitkeep
+!data/README.md
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# notebooks: strip outputs before committing (see pre-commit below)
+.ipynb_checkpoints/
+
+# macos
+.DS_Store
+
+# geospatial scratch
+*.pmtiles
+*.mbtiles
+
+# editor swap files
+*.swp
+*.swo
+*~
+
+# generated map data, rebuilt by ogw.transform.grid / .site. not committed until a release is decided
+site/data/
+
+# notes stay local, never pushed. project docs tracked below
+*.md
+!/README.md
+!/NOTICE.md
+!/DATA_DICTIONARY.md
+!/data/README.md
+!/src/README.md
+!/site/README.md
+!/docs/code-guide.md
+!/docs/review-notes.md
+!/docs/sources/*.md
+!/release/public/**/*.md
+!/release/public/*.md
