@@ -2,9 +2,6 @@
 """Smoke tests for the package and its local dependencies."""
 
 import json
-import os
-
-import pytest
 
 
 def test_package_imports():
@@ -30,19 +27,6 @@ def test_codebook_parses():
     from ogw.sources import load_sources
 
     assert {"hca_aep", "hca_aes", "hca_duke", "hca_firstenergy"} <= set(load_sources())
-
-
-@pytest.mark.skipif(not os.environ.get("PGPASSWORD"), reason="no db env")
-def test_postgis_alive():
-    """Local PostGIS container answers and has the extension enabled."""
-    import sqlalchemy as sa
-
-    from ogw.settings import pg_url
-
-    engine = sa.create_engine(pg_url())
-    with engine.connect() as conn:
-        version = conn.execute(sa.text("SELECT PostGIS_Version()")).scalar()
-    assert version, "PostGIS extension is not enabled"
 
 
 def test_duckdb_sample_query(tmp_path):

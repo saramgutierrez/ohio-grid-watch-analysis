@@ -7,14 +7,10 @@ Two levels of strictness live in this module on purpose:
 
 - API keys go through :func:`_require` and fail loudly. They are
   per-person and unguessable, so a missing one should fail right away.
-- Database settings fall back to defaults. They are not secrets; they
-  match ``docker-compose.yml`` and are the same for anyone who clones
-  the repository.
 """
 
 import os
 from pathlib import Path
-from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 
@@ -157,29 +153,3 @@ def pjm_key() -> str:
         Value of ``PJM_API_KEY``.
     """
     return _require("PJM_API_KEY")
-
-
-def pg_url() -> str:
-    """Build the SQLAlchemy connection string for the local PostGIS container.
-
-    Returns
-    -------
-    str
-        A ``postgresql+psycopg://`` URL built from the ``PG*`` environment
-        variables, with defaults matching ``docker-compose.yml``.
-
-    Notes
-    -----
-    User and password go through ``quote_plus`` so an ``@`` in the
-    password isn't read as the host separator. Host, port and database
-    are left as is.
-
-    ``+psycopg`` pins psycopg3. Plain ``postgresql://`` makes SQLAlchemy
-    look for psycopg2, which isn't installed.
-    """
-    user = quote_plus(os.environ.get("PGUSER", "ogw"))
-    password = quote_plus(os.environ.get("PGPASSWORD", "ogw_local_dev"))
-    host = os.environ.get("PGHOST", "localhost")
-    port = os.environ.get("PGPORT", "5433")
-    database = os.environ.get("PGDATABASE", "ogw")
-    return f"postgresql+psycopg://{user}:{password}@{host}:{port}/{database}"

@@ -28,7 +28,7 @@ done
 uv run python -m ogw.transform.grid
 ```
 
-The tests use offline fixtures. One optional test needs a local PostGIS database. A new download takes the utilities' current data, so counts can differ from the November 30, 2026 snapshot in `release/`. The [code guide](docs/code-guide.md) lists each step's inputs and outputs.
+The tests use offline fixtures. A new download takes the utilities' current data, so counts can differ from the November 30, 2026 snapshot in `release/`. The [code guide](docs/code-guide.md) lists each step's inputs and outputs.
 
 ## Corrections
 
